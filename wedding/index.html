@@ -123,7 +123,7 @@ header{border:0;box-shadow:0 6px 26px -14px #2b101066}.kanan .cekp{border:1px so
 /* tanpa garis batas */
 .senada,#b-harga,#b-usaha,.kakiweb,.tanyajawab::before{background-repeat:no-repeat!important;background-color:#f7e8ee!important}.senada,#b-harga,#b-usaha{margin-top:-1px!important;position:relative}.kakiweb{background-color:#553355!important;margin-top:-1px!important;position:relative}
 /* gerak halus */
-@keyframes masuk{from{opacity:0;translate:0 26px}}@keyframes tukar{from{opacity:0;translate:0 10px}}@keyframes kartu{0%{opacity:.35;scale:.9}50%{opacity:1;scale:1}100%{opacity:.35;scale:.9}}
+@keyframes masuk{from{opacity:0}}@keyframes tukar{from{opacity:0;translate:0 10px}}@keyframes kartu{0%{opacity:.35;scale:.9}50%{opacity:1;scale:1}100%{opacity:.35;scale:.9}}
 #apl>*,.pantau>*,.memesan #isi>*{animation:tukar .45s cubic-bezier(.2,.7,.2,1)}
 @supports(animation-timeline:view()){.senada .jdl,.senada .centang,.senada .layar,#b-harga .jdl,#b-harga .harga3,#b-harga .tiga,#b-usaha>.jdl,#b-usaha .papan,.tanyajawab details{animation:masuk linear both;animation-timeline:view();animation-range:entry 0% entry min(100%,240px)}}
 dialog[open]{animation:tukar .4s cubic-bezier(.2,.7,.2,1)}dialog::backdrop{background:#1b0c1b}
@@ -823,9 +823,11 @@ pegang=el=>{if(el==pakai)return;const tanda=(x,v)=>{if(!x)return;x.classList.tog
 /* seret cepat: pindah satu perhentian. Selama ditahan, geseran bebas dan halaman tetap di tempat dilepas */
 saat=e=>performance.now()-Math.max(0,(e.view||window).performance.now()-e.timeStamp),
 mulai=(x,y,e,banyak)=>{const luncuran=id;henti();jari=banyak||!boleh()?{mati:1}:{x,y,awal:scrollY,luncuran,w:saat(e),jejak:[]}},
-gerak=(x,y,e,batas)=>{const j=jari,d=j.y-y,s=j.x-x,w=saat(e);if(!j.jalan){if(Math.abs(d)<batas&&Math.abs(s)<batas)return;if(Math.abs(s)>Math.abs(d)||!e.cancelable||d<0&&j.awal<=0||e.target.matches?.('input[type=range]')||dalam(e,d)){j.mati=1;return}j.jalan=1;j.bebas=w-j.w>=280}
-e.preventDefault();j.jejak.push([w,d]);j.d=d;scrollTo({top:j.awal+d,behavior:'instant'})},
-lepas=e=>{const j=jari,w=saat(e);jari=null;if(!j||!boleh())return;if(j.mati||!j.jalan){if(j.luncuran&&(j.mati||w-j.w<280))luncur(dekat(scrollY),1);return}const z=j.jejak.at(-1),a=j.jejak.findLast(k=>z[0]-k[0]>=40)||j.jejak[0],laju=z==a?1:Math.abs(z[1]-a[1])/Math.max(8,z[0]-a[0]);if(j.bebas||w-j.w>=600||w-z[0]>=130||laju<.3)return;
+gerak=(x,y,e,batas)=>{const j=jari;let d=j.y-y;const s=j.x-x,w=saat(e);if(!j.jalan){if(Math.abs(d)<batas&&Math.abs(s)<batas)return;if(Math.abs(s)>Math.abs(d)||!e.cancelable||d<0&&j.awal<=0||e.target.matches?.('input[type=range]')||dalam(e,d)){j.mati=1;return}j.jalan=1;j.bebas=w-j.w>=280;j.d=0;j.arah=Math.sign(d);j.lalu=w;akar.classList.add('meluncur')}
+e.preventDefault();
+/* tangan yang menahan selalu sedikit gemetar: setelah berhenti atau berbalik arah, halaman terkunci sampai digeser sungguhan */
+const c=d-j.d,a=Math.sign(c);if(!c)return;if(a!=j.arah||w-j.lalu>=120){if(Math.abs(c)<7)return;if(Math.abs(c)<20){d-=a*6;j.y=y+d}j.arah=a}j.lalu=w;j.jejak.push([w,d]);j.d=d;scrollTo({top:Math.round(j.awal+d),behavior:'instant'})},
+lepas=e=>{const j=jari,w=saat(e);jari=null;if(j?.jalan)akar.classList.remove('meluncur');if(!j||!boleh())return;if(j.mati||!j.jalan){if(j.luncuran&&(j.mati||w-j.w<280))luncur(dekat(scrollY),1);return}const z=j.jejak.at(-1),a=j.jejak.findLast(k=>z[0]-k[0]>=40)||j.jejak[0],laju=z==a?1:Math.abs(z[1]-a[1])/Math.max(8,z[0]-a[0]);if(j.bebas||w-j.w>=600||w-z[0]>=130||laju<.3)return;
 const s=titik();if(s.length)luncur(Math.abs(j.d)<30?dekat(j.awal):(j.d>0?s.find(q=>q>j.awal+4):s.findLast(q=>q<j.awal-4))??dekat(scrollY),1)},
 sentuh=w=>{w.addEventListener('touchstart',e=>mulai(e.touches[0].screenX,e.touches[0].screenY,e,e.touches.length>1),{passive:true});
 w.addEventListener('touchmove',e=>{if(!jari||jari.mati)return;if(e.touches.length>1){jari.mati=1;return}gerak(e.touches[0].screenX,e.touches[0].screenY,e,4)},{passive:false});
