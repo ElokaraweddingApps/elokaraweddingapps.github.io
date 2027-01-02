@@ -793,11 +793,13 @@ const setK=(k,v)=>k.startsWith('f.')?P.f[k.slice(2)]=v:k=='no'?P.f.no=v:P[k]=v;
 isi.addEventListener('click',e=>{if(e.target.closest('[data-a]')){P.lmb='';P.laci=false;P.gp='kasir';return cobaUlang(null,true)}const b=e.target.closest('[data-kx]');if(!b||b.disabled)return;const k=b.dataset.kx,i=k.indexOf(':'),a=i<0?k:k.slice(0,i),v=i<0?'':k.slice(i+1),l=layarK();AKSI[a](v);cobaUlang(k,l!=layarK()||a=='kat'||a=='sub')});
 isi.addEventListener('input',e=>{const t=e.target,d=t.dataset;if(t.id=='kq'){P.q=t.value;$('#ptk').innerHTML=petak();return}if(d.ks){if(d.ks=='tbeli'){if(t.value!=='')P.beli[t.value]=BRG[t.value].m}else setK(d.ks,t.value);if(d.ks=='cara'){P.siapa=t.value=='Utang'?'Bu Rina':'Andi'}cobaUlang(null);const s=$(`#coba [data-ks="${d.ks}"]`);if(s)s.focus({preventScroll:true});return}if(d.ku){const n=Math.min(angka(t.value),999999999);t.value=ribu(n);setK(d.ku,n)}else if(d.kt)setK(d.kt,t.value.slice(0,60));else if(d.ko){const s=t.value.replace(/\D/g,'').slice(0,5);t.value=s;P.fis[d.ko]=s===''?null:+s}else return;segarH()});
 isi.addEventListener('keydown',e=>{if(e.key=='Escape'&&(P.lmb||P.laci)&&e.target.closest('#coba')){P.lmb='';P.laci=false;cobaUlang('')}});
-/* halaman bergulir bebas mengikuti jari atau mouse. Meluncur hanya saat menu atau tombol dipencet, ke awal bagian yang dituju */
-let bukaSn;const halus=(()=>{let id=0,pakai=null;const akar=document.documentElement,pelan=matchMedia('(prefers-reduced-motion:reduce)');
+/* guliran: satu putaran roda, satu sapuan touchpad, atau satu usapan jari pindah tepat satu perhentian, lalu diam.
+   Halaman tidak pernah bergerak tanpa digulir. Bagian yang lebih tinggi dari layar dipecah per kartu */
+let bukaSn;const halus=(()=>{let id=0,tujuan=0,roda=0,kuat=0,usai=0,dlm=0,jari=null,pakai=null;const akar=document.documentElement,pelan=matchMedia('(prefers-reduced-motion:reduce)');
 const henti=()=>{cancelAnimationFrame(id);id=0},ganjal=()=>parseFloat(getComputedStyle(akar).scrollPaddingTop)||0,
 letak=b=>b.getBoundingClientRect().top+scrollY-ganjal()-(parseFloat(getComputedStyle(b).scrollMarginTop)||0),
 ujung=()=>akar.scrollHeight-akar.clientHeight,
+boleh=()=>kini=='awal'&&!$('dialog[open]')&&!$('nav.buka')&&!((window.visualViewport?.scale||1)>1.05),
 pecah=(el,v,o,g0=0)=>{const g=getComputedStyle(el),r=el.getBoundingClientRect();if(r.height<2||r.width<2||/absolute|fixed/.test(g.position)||g.visibility=='hidden')return;const g1=g0+(g.transform=='none'?0:new DOMMatrix(g.transform).m42)+(parseFloat(g.translate?.split(' ')[1])||0);if((r.height>v*.62||el.tagName=='SECTION')&&el.children.length&&!el.matches('.app,.dsb,.snf')){if(parseFloat(g.borderTopLeftRadius)>0)o.push([r.top+scrollY-g1,r.bottom+scrollY-g1,false,true]);for(const c of el.children)pecah(c,v,o,g1)}else o.push([r.top+scrollY-g1,r.bottom+scrollY-g1,el.matches('h2,h3,h4,.jdl')])},
 titik=()=>{const h=akar.clientHeight,a=ganjal(),v=h-a,u=ujung(),b=$$('#b-planner,#b-harga,#b-cara,#b-lain'),kp=[];if(!b.length)return[];for(const c of isi.children)pecah(c,v,kp);const w=[0,...b.map(x=>Math.min(u,Math.round(letak(x))))],o=[];
 w.forEach((m,i)=>{let y=m;o.push(y);const lanjut=i<b.length?w[i+1]:1e9,habis=i<b.length?b[i].getBoundingClientRect().top+scrollY-4:akar.scrollHeight;
@@ -806,16 +808,29 @@ if(!sisa.some(k=>!k[3]&&k[1]>y+h+24&&k[0]<lanjut+a-20))break;if(besar)z=Math.max
 z=Math.round(Math.min(z,u));z=Math.round(Math.min(z,habis-h));if(z<y+v*.2||z>=lanjut)break;if(y!=m&&z-y<v*.35&&o[o.length-2]+h+v*.12>=z+a)o.pop();o.push(y=z)}});o.push(u);
 return o.sort((p,q)=>p-q).filter((x,i,l)=>!i||x-l[i-1]>24||x==u)},
 dekat=y=>{const s=kini=='awal'?titik():[];return s.length?s.reduce((p,q)=>Math.abs(q-y)<Math.abs(p-y)?q:p):y},
-luncur=y=>{henti();y=Math.max(0,Math.min(Math.round(y),ujung()));const a=scrollY,d=y-a;if(Math.abs(d)<2)return;if(pelan.matches)return scrollTo({top:y,behavior:'instant'});
-const lama=Math.min(1050,620+Math.abs(d)*.4);let m;const f=w=>{m??=w;const q=Math.min(1,(w-m)/lama),p=Math.pow(q,.82);scrollTo({top:a+d*p*p*p*(p*(p*6-15)+10),behavior:'instant'});id=q<1?requestAnimationFrame(f):0};id=requestAnimationFrame(f)},
+luncur=(y,lepas)=>{henti();y=Math.max(0,Math.min(Math.round(y),ujung()));const a=scrollY,d=y-a;if(Math.abs(d)<2)return;tujuan=Math.sign(d);if(pelan.matches){scrollTo({top:y,behavior:'instant'});usai=performance.now();return}
+const lama=Math.min(560,320+Math.abs(d)*.35);let m;const f=w=>{m??=w;const q=Math.min(1,(w-m)/lama),p=Math.pow(q,.82),h=lepas?1-Math.pow(1-q,3.4):p*p*p*(p*(p*6-15)+10);scrollTo({top:a+d*h,behavior:'instant'});if(q<1)id=requestAnimationFrame(f);else{henti();usai=performance.now()}};id=requestAnimationFrame(f)},
+dalam=(e,d)=>{const muat=x=>d>0?x.scrollTop+x.clientHeight<x.scrollHeight-1:x.scrollTop>0,dok=e.target.ownerDocument||document;for(let x=e.target;x&&x!=dok.body&&x!=dok.documentElement&&x.nodeType==1;x=x.parentElement)if(x.scrollHeight>x.clientHeight+1&&/auto|scroll/.test(getComputedStyle(x).overflowY)&&muat(x))return dok!=document?dok.documentElement.classList.contains('pakai'):!x.closest('#coba:not(.pakai),#dsb:not(.pakai)');return dok!=document&&dok.documentElement.classList.contains('pakai')&&muat(dok.scrollingElement)},
+putar=e=>{const w=performance.now()-Math.max(0,(e.view||window).performance.now()-e.timeStamp),d=e.deltaY*(e.deltaMode==1?40:e.deltaMode==2?innerHeight:1),b=Math.abs(d),sambung=w-roda<250,baru=kuat<60&&b>kuat*1.5+12&&w-usai>200;roda=w;kuat=b;if(e.ctrlKey||!d||Math.abs(e.deltaX)>b||!boleh())return;
+/* sisa dorongan dari guliran yang sama diabaikan sampai rodanya berhenti atau ada sapuan baru */
+if(id){if(Math.sign(d)==tujuan)return e.preventDefault();henti()}else if(Math.sign(d)==tujuan&&sambung&&!baru)return e.preventDefault();if(dalam(e,d)){dlm=w;return}if(w-dlm<350){dlm=w;return e.preventDefault()}
+const y=scrollY,s=titik(),k=d>0?s.find(q=>q>y+4):s.findLast(q=>q<y-4);e.preventDefault();if(k!=null)luncur(k)},
 /* contoh aplikasi baru ikut bergulir setelah dipencet, supaya guliran halaman tidak tersangkut di sana */
-pegang=el=>{if(el==pakai)return;const tanda=(x,v)=>{if(!x)return;x.classList.toggle('pakai',v);try{x.querySelector('iframe')?.contentDocument.documentElement.classList.toggle('pakai',v)}catch{}};tanda(pakai,false);tanda(pakai=el,true)};
+pegang=el=>{if(el==pakai)return;const tanda=(x,v)=>{if(!x)return;x.classList.toggle('pakai',v);try{x.querySelector('iframe')?.contentDocument.documentElement.classList.toggle('pakai',v)}catch{}};tanda(pakai,false);tanda(pakai=el,true)},
+/* layar sentuh: halaman mengikuti jari, lalu meluncur ke perhentian berikutnya saat jari dilepas */
+sentuh=(w,skala)=>{const t=e=>e.touches[0].screenY,dok=w.document;
+w.addEventListener('touchstart',e=>{const luncuran=id;henti();jari=e.touches.length>1||!boleh()?{mati:1}:{x:e.touches[0].screenX,y:t(e),awal:scrollY,luncuran,el:e.target,w:performance.now()}},{passive:true});
+w.addEventListener('touchmove',e=>{if(!jari||jari.mati)return;if(e.touches.length>1){jari.mati=1;return}const d=jari.y-t(e),s=jari.x-e.touches[0].screenX;if(!jari.jalan){if(Math.abs(d)<4&&Math.abs(s)<4)return;if(Math.abs(s)>Math.abs(d)||!e.cancelable||d<0&&jari.awal<=0||e.target.matches?.('input[type=range]')||dalam(e,d)){jari.mati=1;return}jari.jalan=1}e.preventDefault();jari.d=d;scrollTo({top:jari.awal+d,behavior:'instant'})},{passive:false});
+for(const n of['touchend','touchcancel'])w.addEventListener(n,e=>{const j=jari;if(e.touches.length)return;jari=null;if(!j||!boleh())return;if(j.mati){if(j.luncuran)luncur(dekat(scrollY),1);return}const s=titik();if(!s.length||!j.jalan&&!j.luncuran)return;
+if(!j.jalan||Math.abs(j.d)<30)return luncur(dekat(j.jalan?j.awal:scrollY),1);luncur((j.d>0?s.find(q=>q>j.awal+4):s.findLast(q=>q<j.awal-4))??dekat(scrollY),1)},{passive:true})};
+sentuh(window);
 const lewat=x=>{const r=x.getBoundingClientRect();return!x.isConnected||r.bottom<160||r.top>innerHeight-120};
 addEventListener('scroll',()=>{const fk=document.activeElement;if(fk?.tagName=='IFRAME'&&lewat(fk))fk.blur();if(pakai&&lewat(pakai))pegang(null)},{passive:true});
-for(const n of['wheel','touchstart','pointerdown','keydown'])addEventListener(n,henti,{passive:true});
+addEventListener('wheel',putar,{passive:false});
+addEventListener('keydown',e=>{if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||!boleh()||e.target.closest?.('input,textarea,select,.app,.dsb,[contenteditable]')||e.key==' '&&e.target.closest?.('button,a,summary'))return;const d={ArrowDown:1,PageDown:1,ArrowUp:-1,PageUp:-1,' ':e.shiftKey?-1:1}[e.key];if(!d)return;const y=scrollY,s=titik(),k=d>0?s.find(q=>q>y+4):s.findLast(q=>q<y-4);if(k==null)return;e.preventDefault();if(!id)luncur(k)});
 for(const n of['click','focusin'])addEventListener(n,e=>{const c=e.target.closest?.('#coba,#dsb');if(c||n=='click')pegang(c||null)},true);
 addEventListener('pointerover',e=>{if(pakai&&e.pointerType=='mouse'&&!pakai.contains(e.target))pegang(null)},{passive:true});
-return{ke:y=>luncur(dekat(y)),bagian:b=>luncur(dekat(letak(b))),titik,rangkai:(w,bingkai)=>{for(const n of['wheel','touchstart'])w.addEventListener(n,henti,{passive:true});w.addEventListener('click',()=>pegang(bingkai),true)}}})();
+return{ke:y=>luncur(dekat(y)),bagian:b=>luncur(dekat(letak(b))),titik,rangkai:(w,bingkai)=>{sentuh(w);w.addEventListener('wheel',putar,{passive:false});w.addEventListener('click',()=>pegang(bingkai),true)}}})();
 /* contoh aplikasi: kunci simpan dan seret, buramkan saat pengunjung pindah jendela atau menekan tombol tangkap layar */
 {const contoh='.app,.dsb,#sn .apn',tutupi=v=>document.body.classList.toggle('tutupi',v);let buka=0;
 const kunci=e=>{const t=e.target.nodeType==1?e.target:e.target.parentElement;if(!t||t.closest('input,textarea'))return;if(t.ownerDocument!=document||t.closest(contoh))e.preventDefault()},
