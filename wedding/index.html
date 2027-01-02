@@ -472,6 +472,9 @@ html:has(#pv[open]){overflow:hidden}
 @media(max-width:860px){main{--w:clamp(70px,calc((100svh - 468px)*.462),176px);--l:max(0px,calc(100svh - 468px - var(--w)*2.164))}.pembuka.pembuka.pembuka.pembuka{padding-top:calc(20px + var(--l)*.4);padding-bottom:calc(106px + var(--l)*.2)}#b-tema#b-tema{padding-bottom:calc(26px + var(--l)*.4)!important;background-size:100% 60px,auto,100% 860px,auto 860px,auto!important}#b-tema#b-tema .pajang button{flex-basis:var(--w)}}@media(max-width:559px){main{--w:clamp(70px,calc((100svh - 455px)*.462),176px);--l:max(0px,calc(100svh - 455px - var(--w)*2.164))}}
 @media(max-width:389px){.pembuka.pembuka.pembuka p{font-size:14.2px}}
 @media(max-width:559px) and (max-height:700px){#b-tema#b-tema .pajang b{font-size:11.5px;letter-spacing:0}}@media(max-width:350px){main{--w:clamp(74px,calc((100svh - 412px)*.462),150px);--l:max(0px,calc(100svh - 412px - var(--w)*2.164))}.pembuka.pembuka.pembuka.pembuka{padding-top:calc(12px + var(--l)*.4)}.pembuka.pembuka.pembuka p{font-size:12.4px;letter-spacing:-.1px;margin:6px 0 10px}#b-tema#b-tema{padding-bottom:calc(14px + var(--l)*.4)!important}#b-tema#b-tema .pajang b{font-size:10.5px}}
+/* selama halaman bergeser, kursor yang dilewati tidak menyalakan efek sorot */
+.meluncur main{pointer-events:none}.tema .semuaT button{will-change:transform}
+@media(pointer:coarse){main:has(.pembuka){-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}main:has(.pembuka) :is(input,textarea){-webkit-user-select:text;user-select:text}}
 /* akun dan semua template */
 .kanan .akunB{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 16px 0 12px;border:1px solid var(--marun);border-radius:8px;color:var(--marun);font-weight:600;font-size:15px;text-decoration:none;white-space:nowrap}.kanan .akunB:hover{background:var(--marun);color:#fff}.akunB svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 #temukan #hasil{display:grid;list-style:none;margin:0;padding:0}#hasil button{display:grid;width:100%;text-align:left}#hasil img{width:100%;height:auto;aspect-ratio:300/649;object-fit:cover;object-position:top;border-radius:12px;background:#fbeef2;box-shadow:0 0 0 1px #2b101014;transition:transform .3s cubic-bezier(.2,.7,.2,1)}#hasil button:hover img{transform:translateY(-3px)}#hasil b{font-weight:600}
@@ -796,7 +799,7 @@ isi.addEventListener('keydown',e=>{if(e.key=='Escape'&&(P.lmb||P.laci)&&e.target
 /* guliran: satu putaran roda, satu sapuan touchpad, atau satu usapan jari pindah tepat satu perhentian, lalu diam.
    Halaman tidak pernah bergerak tanpa digulir. Bagian yang lebih tinggi dari layar dipecah per kartu */
 let bukaSn;const halus=(()=>{let id=0,tujuan=0,roda=0,kuat=0,usai=0,dlm=0,jari=null,pakai=null;const akar=document.documentElement,pelan=matchMedia('(prefers-reduced-motion:reduce)');
-const henti=()=>{cancelAnimationFrame(id);id=0},ganjal=()=>parseFloat(getComputedStyle(akar).scrollPaddingTop)||0,
+const henti=()=>{cancelAnimationFrame(id);id=0;akar.classList.remove('meluncur')},ganjal=()=>parseFloat(getComputedStyle(akar).scrollPaddingTop)||0,
 letak=b=>b.getBoundingClientRect().top+scrollY-ganjal()-(parseFloat(getComputedStyle(b).scrollMarginTop)||0),
 ujung=()=>akar.scrollHeight-akar.clientHeight,
 boleh=()=>kini=='awal'&&!$('dialog[open]')&&!$('nav.buka')&&!((window.visualViewport?.scale||1)>1.05),
@@ -809,21 +812,32 @@ z=Math.round(Math.min(z,u));z=Math.round(Math.min(z,habis-h));if(z<y+v*.2||z>=la
 return o.sort((p,q)=>p-q).filter((x,i,l)=>!i||x-l[i-1]>24||x==u)},
 dekat=y=>{const s=kini=='awal'?titik():[];return s.length?s.reduce((p,q)=>Math.abs(q-y)<Math.abs(p-y)?q:p):y},
 luncur=(y,lepas)=>{henti();y=Math.max(0,Math.min(Math.round(y),ujung()));const a=scrollY,d=y-a;if(Math.abs(d)<2)return;tujuan=Math.sign(d);if(pelan.matches){scrollTo({top:y,behavior:'instant'});usai=performance.now();return}
-const lama=Math.min(lepas?1000:1250,(lepas?650:800)+Math.abs(d)*.6);let m;const f=w=>{m??=w;const q=Math.min(1,(w-m)/lama),p=Math.pow(q,.78),h=lepas?1-Math.pow(1-q,3):p*p*p*(p*(p*6-15)+10);scrollTo({top:a+d*h,behavior:'instant'});if(q<1)id=requestAnimationFrame(f);else{henti();usai=performance.now()}};id=requestAnimationFrame(f)},
+akar.classList.add('meluncur');const lama=Math.min(lepas?1000:1250,(lepas?650:800)+Math.abs(d)*.6);let m;const f=w=>{m??=w;const q=Math.min(1,(w-m)/lama),p=Math.pow(q,.78),h=lepas?1-Math.pow(1-q,3):p*p*p*(p*(p*6-15)+10);scrollTo({top:a+d*h,behavior:'instant'});if(q<1)id=requestAnimationFrame(f);else{henti();usai=performance.now()}};id=requestAnimationFrame(f)},
 dalam=(e,d)=>{const muat=x=>d>0?x.scrollTop+x.clientHeight<x.scrollHeight-1:x.scrollTop>0,dok=e.target.ownerDocument||document;for(let x=e.target;x&&x!=dok.body&&x!=dok.documentElement&&x.nodeType==1;x=x.parentElement)if(x.scrollHeight>x.clientHeight+1&&/auto|scroll/.test(getComputedStyle(x).overflowY)&&muat(x))return dok!=document?dok.documentElement.classList.contains('pakai'):!x.closest('#coba:not(.pakai),#dsb:not(.pakai)');return dok!=document&&dok.documentElement.classList.contains('pakai')&&muat(dok.scrollingElement)},
-putar=e=>{const w=performance.now()-Math.max(0,(e.view||window).performance.now()-e.timeStamp),d=e.deltaY*(e.deltaMode==1?40:e.deltaMode==2?innerHeight:1),b=Math.abs(d),sambung=w-roda<250,baru=kuat<60&&b>kuat*1.5+12&&w-usai>200;roda=w;kuat=b;if(e.ctrlKey||!d||Math.abs(e.deltaX)>b||!boleh())return;
+putar=e=>{const w=performance.now()-Math.max(0,(e.view||window).performance.now()-e.timeStamp),d=e.deltaY*(e.deltaMode==1?40:e.deltaMode==2?innerHeight:1),b=Math.abs(d),sambung=w-roda<250,baru=kuat<60&&b>kuat*1.5+12&&w-usai>200;roda=w;kuat=b;if(e.ctrlKey||e.buttons||!d||Math.abs(e.deltaX)>b||!boleh())return;
 /* sisa dorongan dari guliran yang sama diabaikan sampai rodanya berhenti atau ada sapuan baru */
 if(id){if(Math.sign(d)==tujuan)return e.preventDefault();henti()}else if(Math.sign(d)==tujuan&&sambung&&!baru)return e.preventDefault();if(dalam(e,d)){dlm=w;return}if(w-dlm<350){dlm=w;return e.preventDefault()}
 const y=scrollY,s=titik(),k=d>0?s.find(q=>q>y+4):s.findLast(q=>q<y-4);e.preventDefault();if(k!=null)luncur(k)},
 /* contoh aplikasi baru ikut bergulir setelah dipencet, supaya guliran halaman tidak tersangkut di sana */
 pegang=el=>{if(el==pakai)return;const tanda=(x,v)=>{if(!x)return;x.classList.toggle('pakai',v);try{x.querySelector('iframe')?.contentDocument.documentElement.classList.toggle('pakai',v)}catch{}};tanda(pakai,false);tanda(pakai=el,true)},
-/* layar sentuh: halaman mengikuti jari, lalu meluncur ke perhentian berikutnya saat jari dilepas */
-sentuh=(w,skala)=>{const t=e=>e.touches[0].screenY,dok=w.document;
-w.addEventListener('touchstart',e=>{const luncuran=id;henti();jari=e.touches.length>1||!boleh()?{mati:1}:{x:e.touches[0].screenX,y:t(e),awal:scrollY,luncuran,el:e.target,w:performance.now()}},{passive:true});
-w.addEventListener('touchmove',e=>{if(!jari||jari.mati)return;if(e.touches.length>1){jari.mati=1;return}const d=jari.y-t(e),s=jari.x-e.touches[0].screenX;if(!jari.jalan){if(Math.abs(d)<4&&Math.abs(s)<4)return;if(Math.abs(s)>Math.abs(d)||!e.cancelable||d<0&&jari.awal<=0||e.target.matches?.('input[type=range]')||dalam(e,d)){jari.mati=1;return}jari.jalan=1}e.preventDefault();jari.d=d;scrollTo({top:jari.awal+d,behavior:'instant'})},{passive:false});
-for(const n of['touchend','touchcancel'])w.addEventListener(n,e=>{const j=jari;if(e.touches.length)return;jari=null;if(!j||!boleh())return;if(j.mati){if(j.luncuran)luncur(dekat(scrollY),1);return}const s=titik();if(!s.length||!j.jalan&&!j.luncuran)return;
-if(!j.jalan||Math.abs(j.d)<30)return luncur(dekat(j.jalan?j.awal:scrollY),1);luncur((j.d>0?s.find(q=>q>j.awal+4):s.findLast(q=>q<j.awal-4))??dekat(scrollY),1)},{passive:true})};
-sentuh(window);
+/* seret cepat: pindah satu perhentian. Ditekan dan ditahan dulu, atau berhenti sebelum dilepas: halaman tetap di tempat dilepas */
+saat=e=>performance.now()-Math.max(0,(e.view||window).performance.now()-e.timeStamp),
+mulai=(x,y,e,banyak)=>{const luncuran=id;henti();jari=banyak||!boleh()?{mati:1}:{x,y,awal:scrollY,luncuran,w:saat(e)}},
+gerak=(x,y,e,batas)=>{const j=jari,d=j.y-y,s=j.x-x,w=saat(e);if(!j.jalan){if(Math.abs(d)<batas&&Math.abs(s)<batas)return;if(Math.abs(s)>Math.abs(d)||!e.cancelable||d<0&&j.awal<=0||e.target.matches?.('input[type=range]')||dalam(e,d)){j.mati=1;return}j.jalan=1;j.bebas=w-j.w>=280}
+e.preventDefault();if(d!=j.d)j.akhir=w;j.d=d;scrollTo({top:j.awal+d,behavior:'instant'})},
+lepas=e=>{const j=jari,w=saat(e);jari=null;if(!j||!boleh())return;if(j.mati||!j.jalan){if(j.luncuran&&(j.mati||w-j.w<280))luncur(dekat(scrollY),1);return}if(j.bebas||w-j.akhir>=180)return;
+const s=titik();if(s.length)luncur(Math.abs(j.d)<30?dekat(j.awal):(j.d>0?s.find(q=>q>j.awal+4):s.findLast(q=>q<j.awal-4))??dekat(scrollY),1)},
+sentuh=w=>{w.addEventListener('touchstart',e=>mulai(e.touches[0].screenX,e.touches[0].screenY,e,e.touches.length>1),{passive:true});
+w.addEventListener('touchmove',e=>{if(!jari||jari.mati)return;if(e.touches.length>1){jari.mati=1;return}gerak(e.touches[0].screenX,e.touches[0].screenY,e,4)},{passive:false});
+for(const n of['touchend','touchcancel'])w.addEventListener(n,e=>{if(!e.touches.length)lepas(e)},{passive:true});
+/* menu tekan lama dan pilihan teks bawaan HP tidak memotong geseran */
+w.addEventListener('contextmenu',e=>{if(jari&&!jari.mati&&!tikus&&!e.target.closest?.('input,textarea'))e.preventDefault()})};
+let tikus=false,usaiSeret=0;sentuh(window);
+addEventListener('mousedown',e=>{if(e.button||!boleh()||e.clientX>=akar.clientWidth||e.target.closest?.('input,textarea,select,[contenteditable],#coba,#dsb'))return;tikus=true;mulai(e.screenX,e.screenY,e)});
+addEventListener('mousemove',e=>{if(!tikus)return;if(!(e.buttons&1)){tikus=false;return lepas(e)}if(jari&&!jari.mati)gerak(e.screenX,e.screenY,e,6)});
+addEventListener('mouseup',e=>{if(!tikus)return;tikus=false;if(jari?.jalan)usaiSeret=performance.now();lepas(e)});
+addEventListener('click',e=>{if(usaiSeret&&performance.now()-usaiSeret<60){e.preventDefault();e.stopImmediatePropagation()}usaiSeret=0},true);
+for(const n of['selectstart','dragstart'])addEventListener(n,e=>{if(jari&&!jari.mati&&!e.target.closest?.('input,textarea'))e.preventDefault()});
 const lewat=x=>{const r=x.getBoundingClientRect();return!x.isConnected||r.bottom<160||r.top>innerHeight-120};
 addEventListener('scroll',()=>{const fk=document.activeElement;if(fk?.tagName=='IFRAME'&&lewat(fk))fk.blur();if(pakai&&lewat(pakai))pegang(null)},{passive:true});
 addEventListener('wheel',putar,{passive:false});
